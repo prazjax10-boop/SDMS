@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Complaint Portal - MITS</title>
+</head>
+<body>
+    <h1>Madhav Institute of Technology and Science (MITS)</h1>
+    <h2>Student Grievance & Complaint Portal</h2>
+    <hr>
+
+    <h3>Lodge a New Complaint</h3>
+    <form id="complaintForm">
+        <fieldset>
+            <legend>Student Information</legend>
+            <label for="rollNo">Roll Number / Enrollment No:</label><br>
+            <input type="text" id="rollNo" name="rollNo" required><br><br>
+
+            <label for="password">Password:</label><br>
+            <input type="password" id="password" name="password" required><br><br>
+
+            <label for="studentName">Full Name:</label><br>
+            <input type="text" id="studentName" name="studentName" required><br><br>
+
+            <label for="dept">Department:</label><br>
+            <select id="dept" name="dept">
+                <option value="Computer Science & Engineering">Computer Science & Engineering</option>
+                <option value="Information Technology">Information Technology</option>
+                <option value="Electronics & Communication">Electronics & Communication</option>
+                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                <option value="Civil Engineering">Civil Engineering</option>
+            </select>
+        </fieldset>
+        <br>
+        <fieldset>
+            <legend>Complaint Details</legend>
+            <label for="category">Grievance Category:</label><br>
+            <select id="category" name="category">
+                <option value="Infrastructure & Facilities">Infrastructure & Facilities</option>
+                <option value="Academics & Examinations">Academics & Examinations</option>
+                <option value="Hostel & Canteen">Hostel & Canteen</option>
+                <option value="IT & Network Services">IT & Network Services</option>
+                <option value="Other">Other</option>
+            </select><br><br>
+
+            <label for="title">Complaint Title / Subject:</label><br>
+            <input type="text" id="title" name="title" size="60" required><br><br>
+
+            <label for="description">Detailed Description:</label><br>
+            <textarea id="description" name="description" rows="6" cols="62" required></textarea><br><br>
+
+            <input type="submit" value="Submit Grievance">
+            <input type="reset" value="Clear Form">
+            
+            <br><br>
+            <b id="formFeedback"></b>
+        </fieldset>
+    </form>
+    
+    <br>
+    <hr>
+    
+    <h3>My Recent Complaints</h3>
+    <p>
+        <button type="button" id="resetDemoBtn">Reset Demo Data</button>
+    </p>
+    <table border="1" cellpadding="8" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Ticket ID</th>
+                <th>Submission Date</th>
+                <th>Roll No</th>
+                <th>Department</th>
+                <th>Category</th>
+                <th>Title</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="complaintTableBody">
+            <!-- JavaScript will populate this -->
+        </tbody>
+    </table>
+
+    <script>
+        // Default sample complaints for external viva demonstration
+        const defaultDemoComplaints = [
+            {
+                ticketId: 'GRV-2026-108',
+                date: '2026-11-23',
+                rollNo: '0901CS231042',
+                dept: 'Computer Science & Engineering',
+                category: 'Infrastructure & Facilities',
+                title: 'Projector lens malfunctioning in CS Seminar Hall 2',
+                description: 'The ceiling-mounted projector in CS Seminar Hall 2 displays blurry visuals and flickers intermittently during afternoon lectures.',
+                status: 'Pending'
+            },
+            {
+                ticketId: 'GRV-2026-104',
+                date: '2026-11-21',
+                rollNo: '0901IT231019',
+                dept: 'Information Technology',
+                category: 'Academics & Examinations',
+                title: 'Mid-semester practical marks discrepancy in DBMS lab',
+                description: 'My evaluated marks for the Database Management Systems lab session are missing on the departmental notice portal.',
+                status: 'In Progress'
+            },
+            {
+                ticketId: 'GRV-2026-099',
+                date: '2026-11-18',
+                rollNo: '0901EC231067',
+                dept: 'Electronics & Communication',
+                category: 'IT & Network Services',
+                title: 'High packet loss on Central Library Wi-Fi access point',
+                description: 'Students sitting on the first floor of the Central Library experience frequent disconnections from the campus Wi-Fi network.',
+                status: 'In Progress'
+            },
+            {
+                ticketId: 'GRV-2026-087',
+                date: '2026-11-12',
+                rollNo: '0901ME231031',
+                dept: 'Mechanical Engineering',
+                category: 'Hostel & Canteen',
+                title: 'RO water purifier filter replacement needed in Hostel Block B',
+                description: 'The drinking water dispenser on the ground floor of Hostel Block B has low water flow and requires filter servicing.',
+                status: 'Resolved'
+            },
+            {
+                ticketId: 'GRV-2026-076',
+                date: '2026-11-05',
+                rollNo: '0901CE231014',
+                dept: 'Civil Engineering',
+                category: 'Infrastructure & Facilities',
+                title: 'Air conditioning unit not cooling in Lab 304',
+                description: 'The split AC unit near the back row of Lab 304 blows warm air during afternoon practical sessions.',
+                status: 'Resolved'
+            }
+        ];
+
+        // Initialize storage with sample data if not already present
+        function getComplaints() {
+            const stored = localStorage.getItem('mits_complaints');
+            if (!stored) {
+                localStorage.setItem('mits_complaints', JSON.stringify(defaultDemoComplaints));
+                return defaultDemoComplaints;
+            }
+            return JSON.parse(stored);
+        }
+
+        // Load complaints from the browser's Local Storage into the HTML table
+        function loadComplaints() {
+            const complaints = getComplaints();
+            const tableBody = document.getElementById('complaintTableBody');
+            
+            tableBody.innerHTML = ''; 
+            
+            if (complaints.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7">No recent complaints found.</td></tr>';
+                return;
+            }
+
+            complaints.forEach(complaint => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${complaint.ticketId}</td>
+                    <td>${complaint.date}</td>
+                    <td>${complaint.rollNo || 'N/A'}</td>
+                    <td>${complaint.dept || 'N/A'}</td>
+                    <td>${complaint.category}</td>
+                    <td>${complaint.title}</td>
+                    <td>${complaint.status}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Handle the form submission
+        document.getElementById('complaintForm').addEventListener('submit', function(event) {
+            event.preventDefault(); // Stop page from refreshing
+
+            // Get form values
+            const rollNo = document.getElementById('rollNo').value.trim();
+            const studentName = document.getElementById('studentName').value.trim();
+            const dept = document.getElementById('dept').value;
+            const category = document.getElementById('category').value;
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+
+            if (!rollNo || !studentName || !title || !description) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Generate Ticket ID and Date
+            const currentYear = new Date().getFullYear();
+            const randomCode = Math.floor(100 + Math.random() * 900);
+            const ticketId = 'GRV-' + currentYear + '-' + randomCode;
+            const todayDate = new Date().toISOString().split('T')[0];
+
+            const newComplaint = {
+                ticketId: ticketId,
+                date: todayDate,
+                rollNo: rollNo,
+                studentName: studentName,
+                dept: dept,
+                category: category,
+                title: title,
+                description: description,
+                status: 'Pending'
+            };
+
+            // Prepend new complaint and save back to Local Storage
+            const complaints = getComplaints();
+            complaints.unshift(newComplaint);
+            localStorage.setItem('mits_complaints', JSON.stringify(complaints));
+
+            // Reset form and refresh table
+            this.reset();
+            loadComplaints();
+            
+            const feedback = document.getElementById('formFeedback');
+            feedback.innerText = 'Complaint submitted successfully! Ticket ID: ' + ticketId;
+            setTimeout(() => { feedback.innerText = ''; }, 4000);
+        });
+
+        // Reset back to the 5 clean demonstration records
+        document.getElementById('resetDemoBtn').addEventListener('click', function() {
+            localStorage.setItem('mits_complaints', JSON.stringify(defaultDemoComplaints));
+            loadComplaints();
+            const feedback = document.getElementById('formFeedback');
+            feedback.innerText = 'Demo data reset to default 5 records.';
+            setTimeout(() => { feedback.innerText = ''; }, 3000);
+        });
+
+        // Load data immediately when the page opens
+        window.onload = loadComplaints;
+    </script>
+</body>
+</html>
